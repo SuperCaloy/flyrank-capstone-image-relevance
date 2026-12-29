@@ -25,4 +25,18 @@ Honest log of where AI helped, where mistakes happened, and what was changed.
 - **Where AI helped:** Implemented `GET /api/costs`, 12-post evaluation dataset (`eval/posts.json`), `eval.ts`, `calibrate.ts`, `seed.ts`, `verify-probes.ts`, `container.ts`, `worker.ts`, multi-stage `Dockerfile`, full `docker-compose.yml`, `capstone.yaml`, full offline Supertest E2E suite (`tests/unit/api-e2e.test.ts`), and submission pack validation tests (`tests/unit/submission-pack.test.ts`).
 - **Real bugs caught by E2E testing:**
   - `tests/unit/api-e2e.test.ts` initially scored `0.8` instead of `1.0`. Inspecting the intents revealed two real gaps: (1) `config/taxonomy.json` and `FakeAiProvider` lacked plural forms like `"red foxes"` and `"gray wolves"`, and (2) the pizza eval post body mentioned `"sourdough crust"`, overlapping with the `sourdough_bread` subject. Fixed plural aliases/patterns and clarified the pizza eval post copy; E2E immediately passed at `100.0%` top-1 precision and `100.0%` no-match accuracy.
-- **Pending external verification:** Running real PostgreSQL integration tests (`migrations.test.ts`, `queue.test.ts`, `seed.test.ts`), booting `docker compose up --build -d`, executing live Gemini free-tier `seed`/`calibrate`/`eval`/`probes` with `GEMINI_API_KEY`, and creating/pushing the public GitHub repository `flyrank-capstone-image-relevance`.
+
+## 2026-12-29: Live PostgreSQL, Docker & Gemini Verification (`phase-4-live-verification` -> merged to `main`)
+
+- **Real bugs caught and fixed by live integration:**
+  1. `@google/genai` v1+ returns `response.embeddings[0].values` (plural array) instead of `response.embedding.values`. Updated `src/ai/gemini-provider.ts` and `tests/unit/gemini-provider.test.ts`.
+  2. `Dockerfile` runtime stage originally omitted `src/`, `tests/`, and dev dependencies, which would prevent `docker compose exec api npm run seed` and `npm test` (declared in `capstone.yaml`). Updated `Dockerfile` so every `capstone.yaml` command works inside the container.
+  3. Live Gemini returned HTTP `404` on `gemini-2.5-flash` stating it is retired for new users and recommending `gemini-3.5-flash-lite`. Switched default `VISION_MODEL` to `gemini-3.5-flash-lite`, added pricing entries, and mapped HTTP `404` as non-retryable `UNKNOWN_MODEL`.
+  4. First live seed burst hit Gemini free-tier RPM limits (19 failed after real 2s/8s retries and emitted a real `batch_item_dead` `BATCH_FAILURE` alert). Added 4.5-second pacing inside `scripts/seed.ts` (for `AI_PROVIDER=gemini` only) plus backoff polling, and paused the concurrent `worker` during initial seeding.
+  5. Added honest taxonomy aliases observed from real Gemini responses (`golden retriever`, `monstera leaves`, `cable-stayed bridge`, `gothic cathedral facade`, `snow-capped mountain`, `cheese pizza`) while leaving `"forest"`, `"Sliced bread"`, `"Fattoush salad"`, and similar out-of-taxonomy labels honestly flagged.
+- **Observed live results:**
+  - All 21/21 test files (52/52 tests) pass against live PostgreSQL 16 + `pgvector`.
+  - Live seed completed cleanly: 50 images (`38` tagged, `12` flagged, `0` failed), 12/12 posts embedded, 182 tracked AI calls, `$0.0092916` estimated USD, `$0` billed USD.
+  - Live eval: **80.0% Top-1 precision (8/10)**, **100.0% No-match accuracy (2/2)**. Both misses were safe `no_confident_match` refusals (zero wrong pairings).
+  - Live forced wolf check scored `0.75015` cosine similarity and was rejected with `"Animal category mismatch: expected red fox, detected gray wolf"`.
+  - Live unrelated software post scored `0.71376` cosine similarity against `skyscraper.jpg` and was safely refused with `"Category mismatch: expected technology, detected architecture"`.
