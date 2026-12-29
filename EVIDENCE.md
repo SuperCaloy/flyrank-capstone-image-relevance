@@ -166,11 +166,18 @@ PASS PROBE 5: precision=80.0% (8/10) noMatch=100.0%
 PASS PROBE 6: calls=182 estimatedUsd=0.0092916 billedUsd=0
 ```
 
-Full automated test suite against live PostgreSQL 16 + `pgvector` (`node node_modules/vitest/vitest.mjs run`):
+Full automated test suite inside Docker against isolated `image_relevance_test` (`docker compose exec -T api npm test`), followed by `docker compose exec -T api npm run probes` proving the live seeded `image_relevance` database remains untouched:
 
 ```text
- Test Files  21 passed (21)
-      Tests  52 passed (52)
+ Test Files  23 passed (23)
+      Tests  59 passed (59)
+```
+
+Internal zero-build viewer check:
+
+```text
+ROOT_STATUS=200 TYPE=text/html; charset=utf-8
+IMG_STATUS=200 TYPE=image/jpeg
 ```
 
 - [x] PROBE 1: `total=50 tagged=38 flagged=12`

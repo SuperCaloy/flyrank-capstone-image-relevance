@@ -1,4 +1,5 @@
 import express from "express";
+import { resolve } from "node:path";
 import type { AppConfig } from "./config.js";
 import type { Logger } from "./logger.js";
 import { createErrorHandler } from "./http/error-handler.js";
@@ -23,6 +24,9 @@ export function createApp(deps: AppDeps): express.Express {
   for (const mount of deps.routers ?? []) {
     app.use(mount.path, mount.router);
   }
+
+  app.use("/corpus/images", express.static(resolve(process.cwd(), "corpus/images"), { index: false }));
+  app.use(express.static(resolve(process.cwd(), "public")));
 
   app.use((_req, res) => {
     res.status(404).json({
