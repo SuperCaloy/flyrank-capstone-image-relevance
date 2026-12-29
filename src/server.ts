@@ -1,26 +1,23 @@
-import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
-import { createLogger } from "./logger.js";
-import { createPool, checkDbHealth } from "./data/pool.js";
+import { buildExpressApp, createAppContext } from "./container.js";
 
 const config = loadConfig();
-const logger = createLogger(config.LOG_LEVEL);
-const pool = createPool(config.DATABASE_URL);
-
-const app = createApp({
-  config,
-  logger,
-  checkDb: () => checkDbHealth(pool)
-});
+const ctx = createAppContext(config);
+const app = buildExpressApp(ctx);
 
 const server = app.listen(config.PORT, () => {
-  logger.info("server_started", { port: config.PORT, aiProvider: config.AI_PROVIDER });
+  ctx.logger.info("server_started", {
+    port: config.PORT,
+    aiProvider: config.AI_PROVIDER,
+    visionModel: ctx.provider.visionModel,
+    embeddingModel: ctx.provider.embeddingModel
+  });
 });
 
 async function shutdown(signal: string): Promise<void> {
-  logger.info("server_stopping", { signal });
+  ctx.logger.info("server_stopping", { signal });
   server.close(async () => {
-    await pool.end();
+    await ctx.pool.end();
     process.exit(0);
   });
 }

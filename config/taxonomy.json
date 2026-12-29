@@ -5,25 +5,25 @@
       "slug": "red_fox",
       "label": "red fox",
       "category": "animals",
-      "aliases": ["red fox", "fox", "vulpes vulpes", "reynard"]
+      "aliases": ["red fox", "red foxes", "fox", "foxes", "vulpes vulpes", "reynard"]
     },
     {
       "slug": "gray_wolf",
       "label": "gray wolf",
       "category": "animals",
-      "aliases": ["gray wolf", "grey wolf", "wolf", "timber wolf", "canis lupus"]
+      "aliases": ["gray wolf", "grey wolf", "gray wolves", "grey wolves", "wolf", "wolves", "timber wolf", "canis lupus"]
     },
     {
       "slug": "domestic_dog",
       "label": "domestic dog",
       "category": "animals",
-      "aliases": ["dog", "domestic dog", "puppy", "canis familiaris"]
+      "aliases": ["dog", "dogs", "domestic dog", "domestic dogs", "puppy", "puppies", "canis familiaris"]
     },
     {
       "slug": "brown_bear",
       "label": "brown bear",
       "category": "animals",
-      "aliases": ["brown bear", "bear", "grizzly bear", "ursus arctos"]
+      "aliases": ["brown bear", "brown bears", "bear", "bears", "grizzly bear", "grizzly bears", "ursus arctos"]
     },
     {
       "slug": "white_tailed_deer",

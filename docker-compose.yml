@@ -16,5 +16,61 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/image_relevance
+      AI_PROVIDER: ${AI_PROVIDER:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      VISION_MODEL: ${VISION_MODEL:-gemini-2.5-flash}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+      MIN_SIMILARITY: ${MIN_SIMILARITY:-0.55}
+      MIN_IMAGE_CONFIDENCE: ${MIN_IMAGE_CONFIDENCE:-0.70}
+      MATCH_TOP_K: ${MATCH_TOP_K:-10}
+      MAX_TAG_ATTEMPTS: ${MAX_TAG_ATTEMPTS:-3}
+      RETRY_BASE_MS: ${RETRY_BASE_MS:-2000}
+      WORKER_POLL_MS: ${WORKER_POLL_MS:-500}
+      WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-120}
+      MAX_EMBED_CHARS: ${MAX_EMBED_CHARS:-8000}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-1.00}
+      RUN_BUDGET_USD: ${RUN_BUDGET_USD:-0.50}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "3000:3000"
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["node", "dist/src/worker.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/image_relevance
+      AI_PROVIDER: ${AI_PROVIDER:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      VISION_MODEL: ${VISION_MODEL:-gemini-2.5-flash}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+      MIN_SIMILARITY: ${MIN_SIMILARITY:-0.55}
+      MIN_IMAGE_CONFIDENCE: ${MIN_IMAGE_CONFIDENCE:-0.70}
+      MATCH_TOP_K: ${MATCH_TOP_K:-10}
+      MAX_TAG_ATTEMPTS: ${MAX_TAG_ATTEMPTS:-3}
+      RETRY_BASE_MS: ${RETRY_BASE_MS:-2000}
+      WORKER_POLL_MS: ${WORKER_POLL_MS:-500}
+      WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-120}
+      MAX_EMBED_CHARS: ${MAX_EMBED_CHARS:-8000}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-1.00}
+      RUN_BUDGET_USD: ${RUN_BUDGET_USD:-0.50}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
 volumes:
   pgdata:
