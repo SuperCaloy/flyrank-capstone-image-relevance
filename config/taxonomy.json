@@ -1,0 +1,155 @@
+{
+  "categories": ["animals", "plants", "landscapes", "food", "architecture"],
+  "subjects": [
+    {
+      "slug": "red_fox",
+      "label": "red fox",
+      "category": "animals",
+      "aliases": ["red fox", "fox", "vulpes vulpes", "reynard"]
+    },
+    {
+      "slug": "gray_wolf",
+      "label": "gray wolf",
+      "category": "animals",
+      "aliases": ["gray wolf", "grey wolf", "wolf", "timber wolf", "canis lupus"]
+    },
+    {
+      "slug": "domestic_dog",
+      "label": "domestic dog",
+      "category": "animals",
+      "aliases": ["dog", "domestic dog", "puppy", "canis familiaris"]
+    },
+    {
+      "slug": "brown_bear",
+      "label": "brown bear",
+      "category": "animals",
+      "aliases": ["brown bear", "bear", "grizzly bear", "ursus arctos"]
+    },
+    {
+      "slug": "white_tailed_deer",
+      "label": "white-tailed deer",
+      "category": "animals",
+      "aliases": ["white-tailed deer", "white tailed deer", "deer", "stag", "buck", "doe"]
+    },
+    {
+      "slug": "sunflower",
+      "label": "sunflower",
+      "category": "plants",
+      "aliases": ["sunflower", "helianthus annuus", "sunflowers"]
+    },
+    {
+      "slug": "monstera",
+      "label": "monstera plant",
+      "category": "plants",
+      "aliases": ["monstera", "monstera deliciosa", "swiss cheese plant"]
+    },
+    {
+      "slug": "red_rose",
+      "label": "red rose",
+      "category": "plants",
+      "aliases": ["red rose", "rose", "roses", "rosa"]
+    },
+    {
+      "slug": "cactus",
+      "label": "cactus",
+      "category": "plants",
+      "aliases": ["cactus", "cacti", "saguaro", "prickly pear"]
+    },
+    {
+      "slug": "fern",
+      "label": "fern",
+      "category": "plants",
+      "aliases": ["fern", "ferns", "fern leaf", "fern frond"]
+    },
+    {
+      "slug": "snowy_mountain",
+      "label": "snowy mountain",
+      "category": "landscapes",
+      "aliases": ["snowy mountain", "mountain peak", "alpine peak", "snow capped mountain", "mountain range"]
+    },
+    {
+      "slug": "desert_dunes",
+      "label": "desert dunes",
+      "category": "landscapes",
+      "aliases": ["desert dunes", "sand dunes", "sahara", "desert landscape"]
+    },
+    {
+      "slug": "ocean_cliff",
+      "label": "ocean cliff",
+      "category": "landscapes",
+      "aliases": ["ocean cliff", "sea cliff", "coastal cliff", "rocky coastline"]
+    },
+    {
+      "slug": "pine_forest",
+      "label": "pine forest",
+      "category": "landscapes",
+      "aliases": ["pine forest", "conifer forest", "evergreen forest", "misty forest"]
+    },
+    {
+      "slug": "waterfall",
+      "label": "waterfall",
+      "category": "landscapes",
+      "aliases": ["waterfall", "cascade", "waterfalls"]
+    },
+    {
+      "slug": "neapolitan_pizza",
+      "label": "pizza",
+      "category": "food",
+      "aliases": ["pizza", "neapolitan pizza", "margherita pizza", "wood fired pizza"]
+    },
+    {
+      "slug": "sushi_platter",
+      "label": "sushi",
+      "category": "food",
+      "aliases": ["sushi", "sushi platter", "nigiri", "maki roll", "sashimi"]
+    },
+    {
+      "slug": "ramen_bowl",
+      "label": "ramen",
+      "category": "food",
+      "aliases": ["ramen", "ramen bowl", "noodle soup", "tonkotsu"]
+    },
+    {
+      "slug": "sourdough_bread",
+      "label": "sourdough bread",
+      "category": "food",
+      "aliases": ["sourdough bread", "sourdough", "artisan bread", "bread loaf"]
+    },
+    {
+      "slug": "fresh_salad",
+      "label": "salad",
+      "category": "food",
+      "aliases": ["salad", "garden salad", "vegetable salad", "green salad"]
+    },
+    {
+      "slug": "suspension_bridge",
+      "label": "suspension bridge",
+      "category": "architecture",
+      "aliases": ["suspension bridge", "cable bridge", "bridge"]
+    },
+    {
+      "slug": "gothic_cathedral",
+      "label": "gothic cathedral",
+      "category": "architecture",
+      "aliases": ["gothic cathedral", "cathedral", "church spire"]
+    },
+    {
+      "slug": "glass_skyscraper",
+      "label": "glass skyscraper",
+      "category": "architecture",
+      "aliases": ["glass skyscraper", "skyscraper", "high rise building", "modern tower"]
+    },
+    {
+      "slug": "wooden_cabin",
+      "label": "wooden cabin",
+      "category": "architecture",
+      "aliases": ["wooden cabin", "log cabin", "timber cabin", "mountain cabin"]
+    },
+    {
+      "slug": "stone_lighthouse",
+      "label": "lighthouse",
+      "category": "architecture",
+      "aliases": ["lighthouse", "stone lighthouse", "coastal lighthouse", "beacon tower"]
+    }
+  ]
+}
