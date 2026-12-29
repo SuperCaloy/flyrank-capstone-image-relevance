@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Image Understanding & Content Matching Viewer</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #171e26;
+      --surface-2: #1e2731;
+      --border: #2c3846;
+      --text: #e8edf2;
+      --muted: #93a2b4;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 24px;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: #24303c; }
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #0369a1; border-color: #0369a1; }
+    .btn-approve { background: var(--ok-bg); border-color: var(--ok); color: #86efac; }
+    .btn-reject { background: var(--bad-bg); border-color: var(--bad); color: #fca5a5; }
+    .btn.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 6px;
+      font-family: var(--mono);
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    section.panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--mono);
+    }
+    .badge-ok { background: var(--ok-bg); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .badge-warn { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-bad { background: var(--bad-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .badge-neutral { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .matcher-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .matcher-grid { grid-template-columns: 1fr; }
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .post-item {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    .post-item:hover, .post-item.selected { border-color: var(--accent); background: #1e2d3b; }
+    .post-title { font-size: 13px; font-weight: 600; }
+    .post-meta { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+
+    .match-box {
+      display: grid;
+      gap: 16px;
+    }
+    .result-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .result-card { grid-template-columns: 1fr; }
+    }
+    .result-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0f14;
+    }
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .metric-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+    .reason-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid rgba(239,68,68,0.4);
+      background: var(--bad-bg);
+      color: #fecaca;
+    }
+    .review-status {
+      margin-top: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .force-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      min-width: 240px;
+    }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .img-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .img-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+      background: #0b0f14;
+    }
+    .img-body { padding: 10px 12px; display: grid; gap: 6px; font-size: 12px; }
+    .img-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .img-file { font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
+    .img-caption { color: var(--muted); font-size: 11.5px; }
+    .flag-note { color: #fcd34d; font-family: var(--mono); font-size: 11px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+    .mono { font-family: var(--mono); }
+    .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>AI Image Understanding & Content Matching Engine</h1>
+        <p class="subtitle">Zero-build internal results, mismatch guard tester, and human review inspector</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="healthBadge" class="badge badge-neutral">Checking...</span>
+        <button id="refreshBtn" class="btn">Refresh Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpiRow"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Interactive Post Matcher & Mismatch Guard Tester</h2>
+        <span class="badge badge-neutral">Select a post to run live pgvector + guard evaluation</span>
+      </div>
+      <div class="matcher-grid">
+        <div>
+          <div id="postList" class="post-list"></div>
+        </div>
+        <div class="match-box">
+          <div id="matchResult" class="empty">Select any post on the left to inspect its ranked match or refusal reason.</div>
+          <div class="force-row">
+            <label for="forceSelect" style="font-size:12px; color:var(--muted);">Force candidate image:</label>
+            <select id="forceSelect"></select>
+            <button id="forceBtn" class="btn btn-primary">Test Mismatch Guard</button>
+          </div>
+          <div id="forceResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Image Corpus (<span id="galleryCount">0</span>)</h2>
+        <div class="filters" id="filterBar">
+          <button class="btn active" data-status="all">All</button>
+          <button class="btn" data-status="tagged">Tagged</button>
+          <button class="btn" data-status="flagged">Flagged</button>
+          <button class="btn" data-status="failed">Failed</button>
+        </div>
+      </div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section class="two-col">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Recent Suggestions & Reviews</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Post</th>
+                <th>Image</th>
+                <th>Decision</th>
+                <th>Scores</th>
+                <th>Reason / Review</th>
+              </tr>
+            </thead>
+            <tbody id="suggestionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Cost Ledger</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Calls</th>
+                <th>Estimated USD</th>
+                <th>Billed USD</th>
+              </tr>
+            </thead>
+            <tbody id="costsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      images: [],
+      posts: [],
+      selectedPostId: null,
+      statusFilter: "all"
+    };
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v);
+      }
+      for (const child of children) {
+        if (child !== null && child !== undefined) node.append(child);
+      }
+      return node;
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      return { status: res.status, ok: res.ok, data };
+    }
+
+    function badgeClassForStatus(status) {
+      if (status === "tagged" || status === "accepted" || status === "matched") return "badge badge-ok";
+      if (status === "flagged" || status === "no_confident_match") return "badge badge-warn";
+      if (status === "failed" || status === "rejected") return "badge badge-bad";
+      return "badge badge-neutral";
+    }
+
+    function renderKpis(images, posts, costs) {
+      const tagged = images.filter(i => i.status === "tagged").length;
+      const flagged = images.filter(i => i.status === "flagged").length;
+      const failed = images.filter(i => i.status === "failed").length;
+      const row = document.getElementById("kpiRow");
+      row.innerHTML = "";
+      const cards = [
+        ["Corpus Images", String(images.length), `${tagged} tagged, ${flagged} flagged, ${failed} failed`],
+        ["Blog Posts", String(posts.length), "Click any post below to evaluate"],
+        ["AI Calls Logged", String(costs.calls), "Attributed per vision & embed call"],
+        ["Estimated Cost", `$${Number(costs.totalEstimatedUsd).toFixed(5)}`, `$${Number(costs.totalBilledUsd).toFixed(2)} billed (free tier)`],
+        ["Daily Budget Left", `$${Number(costs.budget.remainingUsd).toFixed(5)}`, `Limit $${Number(costs.budget.dailyBudgetUsd).toFixed(2)}`]
+      ];
+      for (const [label, val, sub] of cards) {
+        row.append(el("div", { class: "kpi" }, [
+          el("div", { class: "kpi-label", text: label }),
+          el("div", { class: "kpi-val", text: val }),
+          el("div", { class: "kpi-sub", text: sub })
+        ]));
+      }
+    }
+
+    function renderPostList() {
+      const list = document.getElementById("postList");
+      list.innerHTML = "";
+      for (const p of state.posts) {
+        const btn = el("button", {
+          class: `post-item ${state.selectedPostId === p.id ? "selected" : ""}`,
+          onclick: () => selectPost(p.id)
+        }, [
+          el("div", { class: "post-title", text: p.title }),
+          el("div", { class: "post-meta", text: `${p.category} | ${p.slug}` })
+        ]);
+        list.append(btn);
+      }
+    }
+
+    function renderForceDropdown() {
+      const sel = document.getElementById("forceSelect");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      for (const img of state.images) {
+        const label = `${img.fileName} (${img.metadata?.subject || img.status})`;
+        const opt = el("option", { value: img.id, text: label });
+        sel.append(opt);
+      }
+      if (prev && state.images.some(i => i.id === prev)) {
+        sel.value = prev;
+      } else {
+        const wolf = state.images.find(i => i.fileName === "gray-wolf-01.jpg");
+        if (wolf) sel.value = wolf.id;
+      }
+    }
+
+    async function selectPost(postId) {
+      state.selectedPostId = postId;
+      renderPostList();
+      const box = document.getElementById("matchResult");
+      const forceBox = document.getElementById("forceResult");
+      forceBox.innerHTML = "";
+      box.className = "empty";
+      box.textContent = "Evaluating post against pgvector index and mismatch guard...";
+
+      const res = await api(`/api/posts/${postId}/images`);
+      if (!res.ok) {
+        box.textContent = `Error (${res.status}): ${res.data?.error?.message || "Match failed"}`;
+        return;
+      }
+
+      const d = res.data;
+      box.className = "";
+      box.innerHTML = "";
+
+      const intentText = `category=${d.intent.category} | expected=${d.intent.expectedSubjects.length ? d.intent.expectedSubjects.join(", ") : "none detected"}`;
+      const header = el("div", { style: "display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;" }, [
+        el("span", { class: badgeClassForStatus(d.outcome), text: d.outcome.replaceAll("_", " ") }),
+        el("span", { class: "mono", style: "font-size:12px; color:var(--muted);", text: intentText }),
+        el("span", { class: "mono", style: "font-size:12px; color:var(--muted);", text: `| considered=${d.considered} rejected=${d.rejectedCount}` })
+      ]);
+      box.append(header);
+
+      if (d.outcome === "matched" && d.suggestions.length > 0) {
+        const top = d.suggestions[0];
+        const statusEl = el("div", { class: "review-status", text: "Review decision not yet submitted." });
+        const sendReview = async (action) => {
+          const r = await api(`/api/suggestions/${top.suggestionId}/review`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action, reviewer: "viewer-ui", note: `Reviewed via internal viewer (${action})` })
+          });
+          if (r.ok) {
+            const replayNote = r.status === 200 ? " (idempotent replay)" : " (saved)";
+            statusEl.textContent = `HTTP ${r.status}: ${r.data.review.action}${replayNote}`;
+          } else {
+            statusEl.textContent = `HTTP ${r.status}: ${r.data?.error?.message || "Conflict"}`;
+          }
+          await loadSuggestionsAndCosts();
+        };
+
+        const card = el("div", { class: "result-card" }, [
+          el("img", { src: `/corpus/images/${encodeURIComponent(top.image.fileName)}`, alt: top.image.subject }),
+          el("div", {}, [
+            el("div", { style: "font-weight:600; font-size:15px;", text: `${top.image.subject} (${top.image.fileName})` }),
+            el("div", { style: "color:var(--muted); font-size:13px; margin-top:4px;", text: top.image.caption }),
+            el("div", { class: "metrics" }, [
+              el("span", { class: "metric-pill", text: `similarity: ${top.similarity}` }),
+              el("span", { class: "metric-pill", text: `confidence: ${top.confidence}` }),
+              el("span", { class: "metric-pill", text: `finalScore: ${top.finalScore}` })
+            ]),
+            el("div", { style: "display:flex; gap:8px; margin-top:10px;" }, [
+              el("button", { class: "btn btn-approve", text: "Approve", onclick: () => sendReview("approve") }),
+              el("button", { class: "btn btn-reject", text: "Reject", onclick: () => sendReview("reject") })
+            ]),
+            statusEl
+          ])
+        ]);
+        box.append(card);
+      } else if (d.noMatch) {
+        const best = d.noMatch.bestCandidate;
+        if (best) {
+          const card = el("div", { class: "result-card" }, [
+            el("img", { src: `/corpus/images/${encodeURIComponent(best.fileName)}`, alt: best.subject }),
+            el("div", {}, [
+              el("div", { style: "font-weight:600; font-size:14px;", text: `Best refused candidate: ${best.subject} (${best.fileName})` }),
+              el("div", { class: "metrics" }, [
+                el("span", { class: "metric-pill", text: `similarity: ${best.similarity}` }),
+                el("span", { class: "metric-pill", text: `confidence: ${best.confidence}` })
+              ]),
+              el("div", { class: "reason-box", text: d.noMatch.message })
+            ])
+          ]);
+          box.append(card);
+        } else {
+          box.append(el("div", { class: "reason-box", text: d.noMatch.message }));
+        }
+      }
+
+      await loadSuggestionsAndCosts();
+    }
+
+    async function testForceCandidate() {
+      if (!state.selectedPostId) return;
+      const imageId = document.getElementById("forceSelect").value;
+      const forceBox = document.getElementById("forceResult");
+      forceBox.innerHTML = "";
+      const res = await api(`/api/posts/${state.selectedPostId}/images/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageId })
+      });
+      if (!res.ok) {
+        forceBox.append(el("div", { class: "reason-box", text: `HTTP ${res.status}: ${res.data?.error?.message || "Check failed"}` }));
+        return;
+      }
+      const d = res.data;
+      const card = el("div", { class: "result-card" }, [
+        el("img", { src: `/corpus/images/${encodeURIComponent(d.fileName)}`, alt: d.subject }),
+        el("div", {}, [
+          el("div", { style: "display:flex; gap:8px; align-items:center;" }, [
+            el("span", { class: badgeClassForStatus(d.decision), text: `Forced: ${d.decision}` }),
+            el("span", { class: "mono", style: "font-size:12px;", text: d.fileName })
+          ]),
+          el("div", { class: "metrics" }, [
+            el("span", { class: "metric-pill", text: `similarity: ${d.similarity}` }),
+            el("span", { class: "metric-pill", text: `confidence: ${d.confidence}` }),
+            el("span", { class: "metric-pill", text: `finalScore: ${d.finalScore}` })
+          ]),
+          d.accepted
+            ? el("div", { style: "color:#86efac; font-size:13px;", text: d.message })
+            : el("div", { class: "reason-box", text: d.message })
+        ])
+      ]);
+      forceBox.append(card);
+      await loadSuggestionsAndCosts();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("gallery");
+      const filtered = state.statusFilter === "all"
+        ? state.images
+        : state.images.filter(i => i.status === state.statusFilter);
+      document.getElementById("galleryCount").textContent = String(filtered.length);
+      grid.innerHTML = "";
+      for (const img of filtered) {
+        const meta = img.metadata;
+        grid.append(el("div", { class: "img-card" }, [
+          el("img", { src: `/corpus/images/${encodeURIComponent(img.fileName)}`, alt: meta?.subject || img.fileName, loading: "lazy" }),
+          el("div", { class: "img-body" }, [
+            el("div", { class: "img-top" }, [
+              el("span", { class: badgeClassForStatus(img.status), text: img.status }),
+              el("span", { class: "mono", style: "color:var(--muted);", text: meta ? `conf ${meta.confidence}` : "no meta" })
+            ]),
+            el("div", { style: "font-weight:600;", text: meta?.subject || img.failureReason || "pending" }),
+            el("div", { class: "img-file", text: img.fileName }),
+            meta?.flagReason ? el("div", { class: "flag-note", text: meta.flagReason }) : null,
+            meta?.caption ? el("div", { class: "img-caption", text: meta.caption }) : null
+          ])
+        ]));
+      }
+    }
+
+    async function loadSuggestionsAndCosts() {
+      const [sugRes, costRes] = await Promise.all([api("/api/suggestions"), api("/api/costs")]);
+      if (costRes.ok) {
+        renderKpis(state.images, state.posts, costRes.data);
+        const cb = document.getElementById("costsBody");
+        cb.innerHTML = "";
+        for (const m of costRes.data.byModel) {
+          cb.append(el("tr", {}, [
+            el("td", { class: "mono", text: m.model }),
+            el("td", { class: "mono", text: String(m.calls) }),
+            el("td", { class: "mono", text: `$${Number(m.estimatedUsd).toFixed(6)}` }),
+            el("td", { class: "mono", text: `$${Number(m.billedUsd).toFixed(2)}` })
+          ]));
+        }
+      }
+      if (sugRes.ok) {
+        const sb = document.getElementById("suggestionsBody");
+        sb.innerHTML = "";
+        for (const s of sugRes.data.items.slice(0, 15)) {
+          const reasonText = s.review
+            ? `REVIEW: ${s.review.action.toUpperCase()} by ${s.review.reviewer}`
+            : (s.reasons.length ? s.reasons.map(r => r.message).join("; ") : "Cleared guard");
+          sb.append(el("tr", {}, [
+            el("td", { class: "mono", text: s.postSlug }),
+            el("td", { class: "mono", text: s.imageFileName }),
+            el("td", {}, [el("span", { class: badgeClassForStatus(s.decision), text: s.decision })]),
+            el("td", { class: "mono", text: `sim ${s.similarity} / conf ${s.confidence}` }),
+            el("td", { text: reasonText })
+          ]));
+        }
+      }
+    }
+
+    async function loadAll() {
+      const health = await api("/health");
+      const hb = document.getElementById("healthBadge");
+      hb.className = health.ok ? "badge badge-ok" : "badge badge-bad";
+      hb.textContent = health.ok ? "API & DB Online" : "Offline";
+
+      const [imgRes, postRes] = await Promise.all([api("/api/images?limit=100"), api("/api/posts")]);
+      if (imgRes.ok) state.images = imgRes.data.items;
+      if (postRes.ok) state.posts = postRes.data.items;
+
+      renderPostList();
+      renderForceDropdown();
+      renderGallery();
+      await loadSuggestionsAndCosts();
+
+      if (!state.selectedPostId && state.posts.length > 0) {
+        const fox = state.posts.find(p => p.slug === "eval-red-fox-plain") || state.posts[0];
+        await selectPost(fox.id);
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAll);
+    document.getElementById("forceBtn").addEventListener("click", testForceCandidate);
+    for (const btn of document.querySelectorAll("#filterBar button")) {
+      btn.addEventListener("click", () => {
+        for (const b of document.querySelectorAll("#filterBar button")) b.classList.remove("active");
+        btn.classList.add("active");
+        state.statusFilter = btn.dataset.status;
+        renderGallery();
+      });
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

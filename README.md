@@ -57,10 +57,11 @@ Two parallel embedding streams meet at `GET /api/posts/:id/images`:
    docker compose exec api npm run eval
    docker compose exec api npm run probes
    ```
-5. Run automated tests:
+5. Run automated tests (safely isolated against `image_relevance_test`):
    ```bash
-   npm test
+   docker compose exec api npm test
    ```
+6. Open the optional zero-build internal results & review viewer at `http://localhost:3000` (inspect the 50-image gallery, click any post to view its ranked match or refusal reason, force-test `gray-wolf-01.jpg` against the fox post, approve/reject suggestions, and inspect the live cost ledger).
 
 Note: On Windows, if the folder path contains `&`, invoke scripts with `npm run typecheck`, `npm run build`, and `npm test` (the scripts call `node node_modules/...` directly so they work reliably on Windows, Linux, and Docker).
 

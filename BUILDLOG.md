@@ -40,3 +40,8 @@ Honest log of where AI helped, where mistakes happened, and what was changed.
   - Live eval: **80.0% Top-1 precision (8/10)**, **100.0% No-match accuracy (2/2)**. Both misses were safe `no_confident_match` refusals (zero wrong pairings).
   - Live forced wolf check scored `0.75015` cosine similarity and was rejected with `"Animal category mismatch: expected red fox, detected gray wolf"`.
   - Live unrelated software post scored `0.71376` cosine similarity against `skyscraper.jpg` and was safely refused with `"Category mismatch: expected technology, detected architecture"`.
+
+## 2026-12-29: Test DB Isolation & Minimal Results Viewer (`fix/test-db-and-viewer` -> merged to `main`)
+
+- **Evaluator-safety fix:** `docker-compose.yml` previously omitted `TEST_DATABASE_URL`, so running `docker compose exec api npm test` could fall back to `DATABASE_URL` and truncate seeded data. Added `TEST_DATABASE_URL` to `docker-compose.yml`, exported `resolveTestDatabaseUrl()` in `tests/helpers/test-db.ts` (automatically appending `_test` when unset), and copied `Dockerfile` and `docker-compose.yml` into the runtime container stage so `submission-pack.test.ts` passes inside Docker too.
+- **Minimal internal viewer (`public/index.html`):** Added a self-contained, zero-build HTML/CSS/JS viewer served at `/` with read-only thumbnails at `/corpus/images`. Verified `docker compose exec -T api npm test` (23/23 files, 59/59 tests) followed immediately by `npm run probes` (6/6 PASS, 50 images and 182 live calls preserved).
