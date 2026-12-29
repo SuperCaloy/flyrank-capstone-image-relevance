@@ -18,6 +18,7 @@ export interface GeminiClientLike {
       };
     }>;
     embedContent(params: Record<string, unknown>): Promise<{
+      embeddings?: Array<{ values?: number[] }>;
       embedding?: { values?: number[] };
       usageMetadata?: { promptTokenCount?: number };
     }>;
@@ -138,7 +139,7 @@ export class GeminiAiProvider implements AiProvider {
         }
       });
 
-      const values = response.embedding?.values ?? [];
+      const values = response.embeddings?.[0]?.values ?? response.embedding?.values ?? [];
       return {
         provider: this.name,
         model: this.embeddingModel,

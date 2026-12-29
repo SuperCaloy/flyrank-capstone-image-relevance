@@ -23,7 +23,7 @@ describe("GeminiAiProvider and FakeAiProvider", () => {
       usageMetadata: { promptTokenCount: 512, candidatesTokenCount: 64 }
     });
     const embedContent = vi.fn().mockResolvedValue({
-      embedding: { values: new Array(768).fill(0.01) },
+      embeddings: [{ values: new Array(768).fill(0.01) }],
       usageMetadata: { promptTokenCount: 25 }
     });
     const client: GeminiClientLike = { models: { generateContent, embedContent } };
