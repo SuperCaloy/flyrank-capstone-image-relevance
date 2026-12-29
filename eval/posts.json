@@ -1,0 +1,101 @@
+[
+  {
+    "slug": "eval-red-fox-plain",
+    "title": "The behavior of red foxes",
+    "body": "Red foxes adapt well to snowy forests and open meadows where they hunt small rodents at dusk.",
+    "category": "animals",
+    "expectedImageFile": "red-fox-01.jpg",
+    "expectedSubjectSlug": "red_fox"
+  },
+  {
+    "slug": "eval-red-fox-vulpes",
+    "title": "Field notes on Vulpes vulpes",
+    "body": "Observing Vulpes vulpes tracks across fresh winter powder reveals solitary foraging patterns.",
+    "category": "animals",
+    "expectedImageFile": "red-fox-02.jpg",
+    "expectedSubjectSlug": "red_fox",
+    "notes": "Tests semantic and alias matching for scientific name Vulpes vulpes"
+  },
+  {
+    "slug": "eval-gray-wolf",
+    "title": "Pack dynamics of the gray wolf",
+    "body": "A gray wolf pack coordinates movement across forested ridges using vocal communication.",
+    "category": "animals",
+    "expectedImageFile": "gray-wolf-01.jpg",
+    "expectedSubjectSlug": "gray_wolf"
+  },
+  {
+    "slug": "eval-domestic-dog",
+    "title": "Training a golden retriever puppy outdoors",
+    "body": "Friendly domestic dogs thrive with consistent outdoor exercise and positive reinforcement.",
+    "category": "animals",
+    "expectedImageFile": "domestic-dog-01.jpg",
+    "expectedSubjectSlug": "domestic_dog"
+  },
+  {
+    "slug": "eval-brown-bear",
+    "title": "Seasonal foraging of the brown bear",
+    "body": "Brown bears roam wilderness valleys looking for salmon, berries, and sheltered dens.",
+    "category": "animals",
+    "expectedImageFile": "brown-bear-01.jpg",
+    "expectedSubjectSlug": "brown_bear"
+  },
+  {
+    "slug": "eval-white-tailed-deer",
+    "title": "Spotting white-tailed deer in woodland edges",
+    "body": "White-tailed deer stay alert at dawn, stepping quietly between shaded forest clearings.",
+    "category": "animals",
+    "expectedImageFile": "deer-01.jpg",
+    "expectedSubjectSlug": "white_tailed_deer"
+  },
+  {
+    "slug": "eval-sunflower",
+    "title": "How sunflowers track sunlight",
+    "body": "Growing tall sunflowers in summer gardens attracts pollinators with bright yellow blooms.",
+    "category": "plants",
+    "expectedImageFile": "sunflower-01.jpg",
+    "expectedSubjectSlug": "sunflower"
+  },
+  {
+    "slug": "eval-snowy-mountain",
+    "title": "Photographing snowy mountain peaks at sunrise",
+    "body": "Alpine mountain peaks glow under crisp morning light above high-altitude snowfields.",
+    "category": "landscapes",
+    "expectedImageFile": "snowy-mountain-01.jpg",
+    "expectedSubjectSlug": "snowy_mountain"
+  },
+  {
+    "slug": "eval-neapolitan-pizza",
+    "title": "Making classic margherita pizza at home",
+    "body": "Wood-fired Neapolitan pizza relies on blistered thin crust, tomato sauce, mozzarella, and fresh basil.",
+    "category": "food",
+    "expectedImageFile": "pizza-01.jpg",
+    "expectedSubjectSlug": "neapolitan_pizza"
+  },
+  {
+    "slug": "eval-gothic-cathedral",
+    "title": "Stone spires of gothic cathedral architecture",
+    "body": "Historic gothic cathedrals combine flying buttresses, vaulted ceilings, and tall stone spires.",
+    "category": "architecture",
+    "expectedImageFile": "cathedral-01.jpg",
+    "expectedSubjectSlug": "gothic_cathedral"
+  },
+  {
+    "slug": "eval-no-match-software",
+    "title": "Scaling Kubernetes microservices reliably",
+    "body": "Production software teams monitor distributed container latency, error budgets, and autoscaling policies.",
+    "category": "technology",
+    "expectedImageFile": null,
+    "expectedSubjectSlug": null,
+    "notes": "No-match probe: unrelated software topic"
+  },
+  {
+    "slug": "eval-no-match-finance",
+    "title": "Quarterly earnings and cash flow accounting",
+    "body": "Finance leaders review quarterly revenue, operating margins, and balance sheet liquidity.",
+    "category": "finance",
+    "expectedImageFile": null,
+    "expectedSubjectSlug": null,
+    "notes": "No-match probe: unrelated finance topic"
+  }
+]
