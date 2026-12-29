@@ -63,14 +63,37 @@ export async function runSeed(
     );
   }
 
-  await drainQueue({
+  const workerOptions = {
     workerId: "seed-worker",
     jobsRepo: ctx.jobsRepo,
     handlers: ctx.handlers,
     logger: ctx.logger,
     retryBaseMs: ctx.config.RETRY_BASE_MS,
     leaseSeconds: ctx.config.WORKER_LEASE_SECONDS
-  });
+  };
+
+  const delayBetweenItemsMs = ctx.config.AI_PROVIDER === "gemini" ? 4500 : 0;
+  await drainQueue(workerOptions, 500, delayBetweenItemsMs);
+
+  // Wait for rate-limit retry backoffs or items claimed by a concurrent worker.
+  for (let waitIter = 0; waitIter < 300; waitIter++) {
+    const activeRes = await ctx.pool.query<{ active: number }>(
+      `SELECT count(*)::int AS active
+       FROM job_items j
+       JOIN batch_runs b ON b.id = j.batch_run_id
+       WHERE b.tenant_id = $1 AND j.status IN ('queued', 'running')`,
+      [tenantId]
+    );
+    const active = activeRes.rows[0]?.active ?? 0;
+    if (active === 0) {
+      break;
+    }
+    if (waitIter % 5 === 0) {
+      ctx.logger.info("seed_waiting_for_jobs", { tenantId, active, waitIter });
+    }
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 2000));
+    await drainQueue(workerOptions, 500, delayBetweenItemsMs);
+  }
 
   const allImages = await ctx.imagesRepo.list(tenantId, { limit: 100, offset: 0 });
   let tagged = 0;

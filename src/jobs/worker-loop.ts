@@ -80,7 +80,11 @@ export async function runWorkerOnce(options: WorkerOptions): Promise<boolean> {
   return true;
 }
 
-export async function drainQueue(options: WorkerOptions, maxIterations = 500): Promise<number> {
+export async function drainQueue(
+  options: WorkerOptions,
+  maxIterations = 500,
+  delayBetweenItemsMs = 0
+): Promise<number> {
   await options.jobsRepo.reclaimStaleLeases(options.leaseSeconds, (options.now ?? (() => new Date()))());
   let processed = 0;
   for (let i = 0; i < maxIterations; i++) {
@@ -89,6 +93,9 @@ export async function drainQueue(options: WorkerOptions, maxIterations = 500): P
       break;
     }
     processed += 1;
+    if (delayBetweenItemsMs > 0) {
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, delayBetweenItemsMs));
+    }
   }
   return processed;
 }

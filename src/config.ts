@@ -11,7 +11,7 @@ const ConfigSchema = z
       }),
     AI_PROVIDER: z.enum(["gemini", "fake"]).default("gemini"),
     GEMINI_API_KEY: z.string().optional(),
-    VISION_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+    VISION_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
     EMBEDDING_MODEL: z.string().min(1).default("gemini-embedding-001"),
     EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(768),
     MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.55),

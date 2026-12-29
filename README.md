@@ -97,8 +97,12 @@ Default thresholds (recalibrated via `npm run calibrate` on live Gemini embeddin
 
 Measured results:
 
-- **Offline E2E suite (`FakeAiProvider`, 50 corpus images, 12 eval posts):** Top-1 precision **100.0%** (10/10), No-match accuracy **100.0%** (2/2), verified in `tests/unit/api-e2e.test.ts`.
-- **Live Gemini free-tier eval:** Pending Docker Desktop startup and `GEMINI_API_KEY` configuration in `.env`. Run `npm run seed`, `npm run calibrate`, `npm run eval`, and `npm run probes` to replace this line with live measured numbers.
+- **Live Gemini free-tier eval (`gemini-3.5-flash-lite` + `gemini-embedding-001`, 50 corpus images, 12 eval posts):** Top-1 precision **80.0%** (8/10), No-match accuracy **100.0%** (2/2), Exact file **3/10**.
+  - All 6 animal posts (including `"Vulpes vulpes"` -> `red-fox-01.jpg`), sunflower, and pizza matched cleanly.
+  - Both misses (`eval-snowy-mountain`, `eval-gothic-cathedral`) were safe `no_confident_match` refusals (zero wrong pairings) because Gemini returned out-of-taxonomy labels (`"Snow-capped mountain peaks"`, `"Gothic architecture facade"`, `"Gothic church"`) that were flagged instead of guessed.
+  - Forced `gray-wolf-01.jpg` on the red-fox post scored `0.75015` cosine similarity and `0.99` confidence, and was rejected with `Animal category mismatch: expected red fox, detected gray wolf`.
+  - Live cost ledger: 182 tracked calls (`132` vision including retries + `50` embeddings), `$0.0092916` estimated USD, `$0` billed USD on free tier.
+- **Offline E2E suite (`FakeAiProvider`):** Top-1 precision **100.0%** (10/10), No-match accuracy **100.0%** (2/2), verified in `tests/unit/api-e2e.test.ts`.
 
 ## Limitations
 
