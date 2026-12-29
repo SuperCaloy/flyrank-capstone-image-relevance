@@ -72,7 +72,8 @@ export async function runSeed(
     leaseSeconds: ctx.config.WORKER_LEASE_SECONDS
   };
 
-  await drainQueue(workerOptions);
+  const delayBetweenItemsMs = ctx.config.AI_PROVIDER === "gemini" ? 4500 : 0;
+  await drainQueue(workerOptions, 500, delayBetweenItemsMs);
 
   // Wait for rate-limit retry backoffs or items claimed by a concurrent worker.
   for (let waitIter = 0; waitIter < 300; waitIter++) {
@@ -91,7 +92,7 @@ export async function runSeed(
       ctx.logger.info("seed_waiting_for_jobs", { tenantId, active, waitIter });
     }
     await new Promise((resolvePromise) => setTimeout(resolvePromise, 2000));
-    await drainQueue(workerOptions);
+    await drainQueue(workerOptions, 500, delayBetweenItemsMs);
   }
 
   const allImages = await ctx.imagesRepo.list(tenantId, { limit: 100, offset: 0 });

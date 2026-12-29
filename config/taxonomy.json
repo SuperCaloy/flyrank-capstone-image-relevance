@@ -17,7 +17,7 @@
       "slug": "domestic_dog",
       "label": "domestic dog",
       "category": "animals",
-      "aliases": ["dog", "dogs", "domestic dog", "domestic dogs", "puppy", "puppies", "canis familiaris"]
+      "aliases": ["dog", "dogs", "domestic dog", "domestic dogs", "puppy", "puppies", "golden retriever", "golden retriever dog", "golden retrievers", "labrador", "labrador retriever", "canis familiaris"]
     },
     {
       "slug": "brown_bear",
@@ -41,7 +41,7 @@
       "slug": "monstera",
       "label": "monstera plant",
       "category": "plants",
-      "aliases": ["monstera", "monstera deliciosa", "swiss cheese plant"]
+      "aliases": ["monstera", "monstera deliciosa", "monstera leaves", "monstera leaf", "swiss cheese plant"]
     },
     {
       "slug": "red_rose",
@@ -65,7 +65,7 @@
       "slug": "snowy_mountain",
       "label": "snowy mountain",
       "category": "landscapes",
-      "aliases": ["snowy mountain", "mountain peak", "alpine peak", "snow capped mountain", "mountain range"]
+      "aliases": ["snowy mountain", "snowy mountains", "snowy peak", "snow-capped mountain", "mountain", "mountains", "mountain peak", "alpine peak", "snow capped mountain", "mountain range"]
     },
     {
       "slug": "desert_dunes",
@@ -95,7 +95,7 @@
       "slug": "neapolitan_pizza",
       "label": "pizza",
       "category": "food",
-      "aliases": ["pizza", "neapolitan pizza", "margherita pizza", "wood fired pizza"]
+      "aliases": ["pizza", "neapolitan pizza", "margherita pizza", "cheese pizza", "pepperoni pizza", "italian pizza", "pizza slice", "wood fired pizza"]
     },
     {
       "slug": "sushi_platter",
@@ -125,13 +125,13 @@
       "slug": "suspension_bridge",
       "label": "suspension bridge",
       "category": "architecture",
-      "aliases": ["suspension bridge", "cable bridge", "bridge"]
+      "aliases": ["suspension bridge", "cable bridge", "cable stayed bridge", "cable-stayed bridge", "bridge"]
     },
     {
       "slug": "gothic_cathedral",
       "label": "gothic cathedral",
       "category": "architecture",
-      "aliases": ["gothic cathedral", "cathedral", "church spire"]
+      "aliases": ["gothic cathedral", "gothic cathedral facade", "cathedral facade", "cathedral", "church spire"]
     },
     {
       "slug": "glass_skyscraper",
