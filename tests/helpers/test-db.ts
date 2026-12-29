@@ -1,0 +1,59 @@
+import { Client, Pool } from "pg";
+import { runMigrations } from "../../scripts/migrate.js";
+
+const DEFAULT_TEST_DB_URL =
+  process.env.TEST_DATABASE_URL ??
+  process.env.DATABASE_URL ??
+  "postgresql://postgres:postgres@localhost:5432/image_relevance_test";
+
+async function ensureDatabaseExists(connectionString: string): Promise<void> {
+  const url = new URL(connectionString);
+  const dbName = url.pathname.replace(/^\//, "");
+  if (!dbName || dbName === "postgres") {
+    return;
+  }
+  const adminUrl = new URL(connectionString);
+  adminUrl.pathname = "/postgres";
+  const client = new Client({ connectionString: adminUrl.toString() });
+  await client.connect();
+  try {
+    const exists = await client.query("SELECT 1 FROM pg_database WHERE datname = $1", [dbName]);
+    if (exists.rowCount === 0) {
+      const safeName = dbName.replace(/"/g, '""');
+      await client.query(`CREATE DATABASE "${safeName}"`);
+    }
+  } finally {
+    await client.end();
+  }
+}
+
+export async function createTestDb(): Promise<{ pool: Pool; databaseUrl: string }> {
+  await ensureDatabaseExists(DEFAULT_TEST_DB_URL);
+  const pool = new Pool({ connectionString: DEFAULT_TEST_DB_URL });
+  await runMigrations(pool);
+  return { pool, databaseUrl: DEFAULT_TEST_DB_URL };
+}
+
+export async function resetTestDb(pool: Pool): Promise<void> {
+  await pool.query(`
+    TRUNCATE TABLE
+      reviews,
+      suggestions,
+      match_runs,
+      ai_calls,
+      job_items,
+      batch_runs,
+      post_embeddings,
+      posts,
+      image_embeddings,
+      image_metadata,
+      images
+    CASCADE
+  `);
+  await pool.query(`DELETE FROM tenants WHERE id <> 'default'`);
+  await pool.query(`
+    INSERT INTO tenants (id, name)
+    VALUES ('default', 'Default Tenant')
+    ON CONFLICT (id) DO NOTHING
+  `);
+}
