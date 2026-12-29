@@ -3,6 +3,18 @@
   "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
   "freeTier": true,
   "models": {
+    "gemini-3.5-flash-lite": {
+      "vision": {
+        "inputPer1MUsd": 0.10,
+        "outputPer1MUsd": 0.40
+      }
+    },
+    "gemini-3-flash-preview": {
+      "vision": {
+        "inputPer1MUsd": 0.30,
+        "outputPer1MUsd": 2.50
+      }
+    },
     "gemini-2.5-flash": {
       "vision": {
         "inputPer1MUsd": 0.30,

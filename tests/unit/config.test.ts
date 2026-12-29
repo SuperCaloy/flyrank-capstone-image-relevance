@@ -11,7 +11,7 @@ describe("loadConfig", () => {
 
     expect(cfg.PORT).toBe(3000);
     expect(cfg.AI_PROVIDER).toBe("gemini");
-    expect(cfg.VISION_MODEL).toBe("gemini-2.5-flash");
+    expect(cfg.VISION_MODEL).toBe("gemini-3.5-flash-lite");
     expect(cfg.EMBEDDING_MODEL).toBe("gemini-embedding-001");
     expect(cfg.EMBEDDING_DIMENSIONS).toBe(768);
     expect(cfg.MIN_SIMILARITY).toBe(0.55);

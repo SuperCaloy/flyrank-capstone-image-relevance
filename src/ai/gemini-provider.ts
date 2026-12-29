@@ -70,8 +70,8 @@ function mapProviderError(err: unknown): AiProviderError {
   if ((status !== undefined && status >= 500) || /timeout|ETIMEDOUT|ECONNRESET/i.test(message)) {
     return new AiProviderError("PROVIDER_UNAVAILABLE", "Provider temporary failure", true, status);
   }
-  if (/not found|unknown model/i.test(message)) {
-    return new AiProviderError("UNKNOWN_MODEL", "Configured provider model was not found", false, status);
+  if (status === 404 || /not found|unknown model/i.test(message)) {
+    return new AiProviderError("UNKNOWN_MODEL", "Configured provider model was not found", false, status ?? 404);
   }
   return new AiProviderError("PROVIDER_ERROR", "Provider request failed", true, status);
 }
