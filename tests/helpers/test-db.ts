@@ -1,10 +1,24 @@
 import { Client, Pool } from "pg";
 import { runMigrations } from "../../scripts/migrate.js";
 
-const DEFAULT_TEST_DB_URL =
-  process.env.TEST_DATABASE_URL ??
-  process.env.DATABASE_URL ??
-  "postgresql://postgres:postgres@localhost:5432/image_relevance_test";
+export function resolveTestDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string {
+  const explicit = env.TEST_DATABASE_URL?.trim();
+  if (explicit) {
+    return explicit;
+  }
+  const base = env.DATABASE_URL?.trim();
+  if (base) {
+    const parsed = new URL(base);
+    const dbName = parsed.pathname.replace(/^\//, "");
+    if (dbName && !dbName.endsWith("_test")) {
+      parsed.pathname = `/${dbName}_test`;
+    }
+    return parsed.toString();
+  }
+  return "postgresql://postgres:postgres@localhost:5432/image_relevance_test";
+}
+
+const DEFAULT_TEST_DB_URL = resolveTestDatabaseUrl();
 
 async function ensureDatabaseExists(connectionString: string): Promise<void> {
   const url = new URL(connectionString);

@@ -17,10 +17,11 @@ COPY migrations ./migrations
 COPY config ./config
 COPY corpus ./corpus
 COPY eval ./eval
+COPY public ./public
 COPY src ./src
 COPY scripts ./scripts
 COPY tests ./tests
-COPY README.md capstone.yaml EVIDENCE.md BUILDLOG.md .env.example LICENSE ./
+COPY README.md capstone.yaml EVIDENCE.md BUILDLOG.md .env.example LICENSE Dockerfile docker-compose.yml ./
 RUN chown -R node:node /app
 USER node
 EXPOSE 3000
